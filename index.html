@@ -1,0 +1,985 @@
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+        <title>StoicQuest | Legado Dorado</title>
+        
+        <!-- PWA -->
+        <link rel="manifest" href="manifest.json">
+        <meta name="theme-color" content="#FFD700">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        
+        <!-- FUENTES AAA -->
+        <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Montserrat:wght@400;700&family=Cinzel:wght@700&family=Rajdhani:wght@600&family=Great+Vibes&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        
+        <!-- ESTILOS -->
+        <link rel="stylesheet" href="styles.css">
+
+        <!-- LIBRERÍAS -->
+        <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-analytics.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-messaging.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+         <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://www.paypal.com/sdk/js?client-id=AXJ1B6ubiNdBR3BW-Qg1NCt5vQ1kRQnGPje2LkbThWOdKC8O_1x_XbGAuLy0r7hz1UUpV-yDnuODb4Xt&currency=USD"></script>
+    </head>
+    <body>
+
+        <!-- El resto de tu HTML (splash, header, vistas, etc.) permanece exactamente igual -->
+        <!-- ... (todo el contenido del body hasta la sección de scripts) ... -->
+
+        <!-- 1. SPLASH SCREEN (Moneda) -->
+        <div id="splash-screen">
+            <div class="loader-content">
+                <div class="coin-loader"><div class="coin-face front"></div><div class="coin-face back"></div></div>
+                <h2 class="loading-title">STOICQUEST</h2>
+                <small style="opacity: 0.7; margin-top: 20px; font-family:'Orbitron'; color:var(--gold); letter-spacing:2px;">
+                    UNA EXPERIENCIA 777THEMENTOR
+                </small>
+            </div>
+        </div>
+
+        <!-- 2. WIDGET LATERAL DERECHO -->
+        <div id="side-widget" class="luxury-widget tier-1">
+            <div class="progress-ring-container" onmouseenter="showWidgetTooltip()" onmouseleave="hideWidgetTooltip()">
+                <svg class="progress-ring" width="80" height="80">
+                    <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="4" fill="transparent" r="36" cx="40" cy="40"/>
+                    <circle id="progress-circle" class="progress-ring__circle" stroke="#FFD700" stroke-width="4" fill="transparent" r="36" cx="40" cy="40"/>
+                </svg>
+                <div class="widget-inner"><i class="fas fa-fire streak-icon"></i><span id="widget-streak-val">0</span></div>
+            </div>
+            <div id="momentum-indicator" class="momentum-badge"><span>⚡ x1.2</span></div>
+            <div id="widget-tooltip" class="luxury-tooltip">
+                <h4 id="tooltip-next-rank">...</h4><p>Faltan <span id="tooltip-ph-left" style="color:#FFD700;">...</span> PH</p>
+            </div>
+        </div>
+
+        <!-- 4. HEADER PREMIUM -->
+        <header class="header-premium">
+            <div class="brand-logo" onclick="StoicQuest.showView('landing')">
+                <i class="fas fa-lion" style="color:#FFD700; margin-right:10px;"></i> 
+                STOICQUEST <span class="brand-tag">x 777THEMENTOR</span>
+            </div>
+            <nav class="nav-right">
+                <button onclick="StoicQuest.showView('landing')" class="nav-link active" id="nav-home" title="Inicio"><i class="fas fa-home"></i><span class="nav-text">INICIO</span></button>
+                <button onclick="StoicQuest.showView('arena')" class="nav-link" id="nav-arena" title="Arena"><i class="fas fa-trophy"></i><span class="nav-text">ARENA</span></button>
+                <button onclick="StoicQuest.showView('missions')" class="nav-link" id="nav-missions" title="Misiones"><i class="fas fa-crosshairs"></i><span class="nav-text">MISIONES</span></button>
+                <button onclick="StoicQuest.showView('reflection')" class="nav-link" id="nav-today" title="Diario"><i class="fas fa-book"></i><span class="nav-text">DIARIO</span></button>
+                <button onclick="StoicQuest.showView('history')" class="nav-link" id="nav-history" title="Bóveda"><i class="fas fa-history"></i><span class="nav-text">BÓVEDA</span></button>
+                <button onclick="StoicQuest.showView('armory')" class="nav-link" id="nav-armory" title="Armería">
+                    <i class="fas fa-dungeon"></i><span class="nav-text">ARMERÍA</span>
+                </button>
+                <button onclick="StoicQuest.showView('arsenal')" class="nav-link" id="nav-arsenal" title="Arsenal">
+                    <i class="fas fa-gem"></i><span class="nav-text">ARSENAL</span>
+                </button>
+                <button onclick="StoicQuest.showView('settings')" class="nav-link" id="nav-settings" title="Ajustes"><i class="fas fa-cog"></i><span class="nav-text">CONTROL</span></button>
+                <button onclick="StoicQuest.showView('community')" class="nav-link" id="nav-community" title="Ágora">
+                    <div style="position:relative;">
+                        <i class="fas fa-users"></i>
+                        <span id="agora-badge" class="nav-badge">0</span>
+                    </div>
+                    <span class="nav-text">ÁGORA</span>
+                </button>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <!-- VISTA 0: PORTAL DE ACCESO -->
+            <section id="view-auth" class="view">
+                <div class="glass-panel centered-panel" style="margin-top: 10vh;">
+                    <!-- Branding Exclusivo -->
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <i class="fas fa-lion" style="font-size: 3rem; color: var(--gold); margin-bottom: 10px;"></i>
+                        <h1 style="font-family: 'Orbitron'; font-size: 2rem; margin: 0; color: white;">STOICQUEST</h1>
+                        <p style="font-family: 'Montserrat'; font-size: 0.7rem; letter-spacing: 3px; color: var(--gold); margin-top: 5px;">UNA EXPERIENCIA 777THEMENTOR</p>
+                    </div>
+
+                    <!-- Formulario de Acceso -->
+                    <div class="login-box">
+                        <input type="email" id="auth-email" class="glass-input" placeholder="Correo Electrónico">
+                        
+                        <!-- Contenedor relativo para el ícono del ojo -->
+                        <div style="position: relative;">
+                            <input type="password" id="auth-pass" class="glass-input" placeholder="Contraseña">
+                            <i class="fas fa-eye" id="toggle-pass" onclick="togglePasswordVisibility()" style="position: absolute; right: 15px; top: 15px; color: #888; cursor: pointer; transition: 0.3s;"></i>
+                        </div>
+                        
+                        <div style="display:flex; gap:10px; margin: 15px 0;">
+                            <button id="btn-login" onclick="StoicQuest.Auth.emailLogin()" class="cta-btn outline">ENTRAR</button>
+                            <button id="btn-register" onclick="StoicQuest.Auth.emailRegister()" class="cta-btn">REGISTRARSE</button>
+                        </div>
+
+                        <div style="border-top:1px solid rgba(255,255,255,0.1); margin: 20px 0; padding-top: 20px;">
+                            <button id="btn-google" onclick="StoicQuest.Auth.loginWithGoogle()" class="cta-btn google-btn" style="background: white; color: black;">
+                                <i class="fab fa-google"></i> Acceder con Google
+                            </button>
+                        </div>
+                        
+                        <div style="text-align: right; margin-top: 10px;">
+                            <span onclick="StoicQuest.Auth.resetPassword()" style="font-size: 0.75rem; color: #aaa; cursor: pointer; text-decoration: underline; transition: 0.3s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='#aaa'">¿Perdiste tu llave?</span>
+                        </div>
+                    </div>
+
+                    <p style="margin-top: 15px; font-size: 0.6rem; color: #666;">
+                        Al entrar, aceptas los <a href="#" onclick="openLegalModal()" style="color:var(--gold); text-decoration:none;">Términos y Privacidad</a> del Templo.
+                    </p>            
+                </div>
+            </section>
+            
+<!-- VISTA 1: LANDING -->
+<section id="view-landing" class="view active">
+    <div class="hero-split">
+        <div class="hero-text-area">
+            <div class="landing-profile-box" style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                <div id="avatar-container" class="hud-avatar-wrapper avatar-layered" style="width: 70px; height: 70px; border-radius: 50%; position: relative; background: #000; box-shadow: 0 0 20px rgba(255,215,0,0.3); overflow: visible;">
+                    <div id="avatar-aura" class="aura-ring"></div>
+                    <div style="width: 100%; height: 100%; border-radius: 50%; overflow: hidden; position: relative; z-index: 2;">
+                        <img id="hud-user-avatar" src="assets/avatars/zenon.jpg" class="current-user-avatar" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div id="avatar-artifact" class="artifact-badge"></div>
+                </div>
+                <div>
+                    <div class="hero-badge" style="margin: 0; padding: 2px 8px; font-size: 0.6rem; background: var(--gold); color: #000; font-weight: bold; border-radius: 4px; display: inline-block;">LEGADO ESTOICO</div>
+                    <h3 id="hud-user-name" style="color: white; margin: 5px 0 0 0; font-family: 'Orbitron'; font-size: 1.1rem; text-transform: uppercase;">GUERRERO</h3>
+                </div>
+            </div>
+            
+            <h1 id="dynamic-greeting" class="hero-title">DESTINADO A LA<br><span class="text-stroke">VICTORIA</span></h1>
+            
+            <div style="margin: 15px 0 25px 0; max-width: 500px; border-left: 3px solid var(--gold); padding-left: 15px; background: linear-gradient(90deg, rgba(255,215,0,0.05), transparent); padding-top: 10px; padding-bottom: 10px;">
+                <p id="landing-daily-quote" style="font-style: italic; color: #ddd; font-size: 0.95rem; margin: 0 0 5px 0; line-height: 1.4;">"Cargando sabiduría..."</p>
+                <span id="landing-daily-author" style="color: var(--gold); font-size: 0.7rem; font-family: 'Orbitron';"></span>
+            </div>
+            
+            <div class="hero-cta-group" style="display: flex; flex-direction: column; gap: 20px; align-items: flex-start;">
+                <button onclick="StoicQuest.showView('arena')" class="cta-solid-gold" style="font-size: 1.1rem; padding: 15px 40px; box-shadow: 0 10px 20px rgba(255,215,0,0.2);">CONOCE TU DESTINO</button>
+                
+                <div class="quick-stats-bar" style="display: flex; gap: 20px; background: rgba(0,0,0,0.7); padding: 15px 25px; border-radius: 8px; border: 1px solid rgba(255,215,0,0.2); backdrop-filter: blur(10px);">
+                    <div style="text-align: center;">
+                        <span style="font-size: 0.65rem; color: #888; font-family: 'Orbitron'; letter-spacing: 1px;">RACHA</span><br>
+                        <strong id="hud-streak-landing" style="color:#FFD700; font-size:1.5rem; text-shadow: 0 0 10px rgba(255,215,0,0.5);">0</strong> <i class="fas fa-fire" style="color: #ff4500;"></i>
+                    </div>
+                    <div style="width: 1px; background: rgba(255,255,255,0.1);"></div>
+                    <div style="text-align: center;">
+                        <span style="font-size: 0.65rem; color: #888; font-family: 'Orbitron'; letter-spacing: 1px;">HONOR</span><br>
+                        <strong id="hud-ph-landing" style="color:#fff; font-size:1.5rem;">0</strong> <span style="font-size: 0.7rem; color: var(--gold);">PH</span>
+                    </div>
+                    <div style="width: 1px; background: rgba(255,255,255,0.1);"></div>
+                    <div style="text-align: center;">
+                        <span style="font-size: 0.65rem; color: #888; font-family: 'Orbitron'; letter-spacing: 1px;">RANGO</span><br>
+                        <strong id="hud-rank-landing" style="color:#fff; font-size:1.1rem; font-family: 'Cinzel'; line-height: 1.5;">INICIADO</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Ecosistema del Mentor (4 Tarjetas Centradas) -->
+                <div class="mentor-ecosystem" id="ecosystem-container">
+                    <a href="https://open.spotify.com/show/13GZ4C1GpgBhWcAdq5rZzZ" target="_blank" class="brand-card brand-spotify eco-item">
+                        <div class="brand-icon"><i class="fab fa-spotify"></i></div>
+                        <span class="brand-name">Spotify</span>
+                    </a>
+                    
+                    <a href="https://www.instagram.com/channel/AbYkERw-gUqg_7Pd/" target="_blank" class="brand-card brand-insta eco-item">
+                        <div class="brand-icon"><i class="fab fa-instagram"></i></div>
+                        <span class="brand-name">Legión</span>
+                    </a>
+                    
+                    <a href="mailto:ghost2.7@outlook.com" target="_blank" class="brand-card brand-contact eco-item">
+                        <div class="brand-icon"><i class="fas fa-envelope"></i></div>
+                        <span class="brand-name">Contacto</span>
+                    </a>
+                    
+                    <a href="https://www.tiktok.com/@777thementor" target="_blank" class="brand-card brand-tiktok eco-item">
+                        <div class="brand-icon"><i class="fab fa-tiktok"></i></div>
+                        <span class="brand-name">TikTok</span>
+                    </a>
+                </div>
+</section>
+
+<!-- VISTA 2: LA ARENA -->
+<section id="view-arena" class="view">
+    <div class="colosseum-bg"><div class="sunset-gradient"></div></div>
+    <div class="arena-controls">
+        <button onclick="StoicQuest.UI.toggleArenaSound(this)" class="mute-btn" title="Silenciar"><i class="fas fa-volume-up"></i></button>
+    </div>
+    <div id="arena-dashboard" style="display:block; height:100%;">
+        <div class="arena-scroll-content">
+            <div id="live-news-ticker" class="arena-ticker-wrapper">
+                <div class="ticker-track" id="ticker-content"><span class="news-item">Conectando con la Legión...</span></div>
+            </div>
+            <div class="soul-analyzer glass-panel">
+                <div class="archetype-header">
+                    <span class="analyzer-label">ARQUETIPO</span>
+                    <h2 id="user-archetype">CALCULANDO...</h2>
+                </div>
+                <div class="pillars-chart">
+                    <div class="pillar-container"><div class="pillar-bar action-bar" id="bar-action"></div><span>ACCIÓN</span></div>
+                    <div class="pillar-container"><div class="pillar-bar wisdom-bar" id="bar-wisdom"></div><span>SABIDURÍA</span></div>
+                </div>
+            </div>
+            
+            <!-- NUEVO: BANNER DE TEMPORADA Y RELOJ -->
+            <div class="season-banner" style="text-align: center; margin: 20px 0; background: linear-gradient(90deg, transparent, rgba(255,215,0,0.1), transparent); padding: 15px 0; border-top: 1px solid rgba(255,215,0,0.3); border-bottom: 1px solid rgba(255,215,0,0.3);">
+                <h3 id="season-title-display" style="font-family: 'Cinzel'; color: var(--gold); margin: 0 0 5px 0; font-size: 1.2rem; letter-spacing: 2px;">CARGANDO TEMPORADA...</h3>
+                <p style="margin: 0; font-family: 'Orbitron'; font-size: 0.85rem; color: #ff4444; text-shadow: 0 0 10px rgba(255,0,0,0.5); animation: pulseBadge 2s infinite;">
+                    ⏳ CIERRE EN: <span id="season-timer">Calculando...</span>
+                </p>
+                <!-- Botón secreto de Admin (Solo tú lo verás) -->
+                <button id="admin-end-season-btn" onclick="StoicQuest.Arena.endSeason()" style="display:none; margin: 10px auto 0; background: red; color: white; border: none; padding: 5px 10px; font-family: 'Orbitron'; cursor: pointer; border-radius: 4px;">👑 ADMIN: FINALIZAR TEMPORADA</button>
+            </div>
+
+            <div id="podium-area" class="podium-stage"></div>
+            <div class="legion-list-header" id="arena-season-title">LA LEGIÓN</div>
+            
+            <!-- LISTA DE USUARIOS (Sin el botón viejo) -->
+            <div id="leaderboard-list" class="legion-list"></div>
+            
+            <div style="height:150px;"></div>
+        </div>
+        
+<!-- BARRA INFERIOR (TU NÉMESIS Y BUCLE VIRAL) -->
+        <div id="my-rank-bar" class="sticky-rank-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px;">
+            <div class="my-rank-info" style="display: flex; align-items: center; gap: 15px;">
+                <span id="my-position" class="rank-circle" style="font-size: 1.5rem; font-family: 'Orbitron'; color: #888; font-weight: bold;">?</span>
+                <div class="my-details" style="display: flex; flex-direction: column;">
+                    <span class="my-name" style="color: #fff; font-weight: bold; text-transform: uppercase;">Tú</span>
+                    <span id="next-rival-gap" style="font-size:0.7rem; color:#888;">...</span>
+                </div>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span id="my-points-display" class="my-score" style="font-family: 'Orbitron'; font-size: 1.2rem; color: var(--gold); font-weight: bold;">0 PH</span>
+                <!-- NUEVO: BOTÓN VIRAL -->
+                <button onclick="StoicQuest.Arena.shareRank()" class="cta-btn small outline" style="border-color: var(--gold); color: var(--gold); padding: 6px 12px; border-radius: 4px;" title="Desafiar a otros">
+                    <i class="fas fa-share-alt"></i> PRESUMIR
+                </button>
+            </div>
+        </div>
+</section>
+
+<!-- VISTA 3: MISIONES (EL CAMINO DEL HÉROE) - ESTRUCTURA FINAL Y CORREGIDA -->
+<section id="view-missions" class="view">
+    
+    <!-- HEADER DE RANGO FIJO -->
+    <div class="ascension-header glass-panel">
+        <div class="ascension-info">
+            <h2 id="current-rank-title" class="marble-title">RECLUTA</h2>
+            <span id="ascension-progress-text">0/100 PRUEBAS</span>
+        </div>
+        <div class="rank-visuals">
+            <div class="rank-statue" id="statue-recluta" title="Recluta">🛡️</div>
+            <div class="rank-statue" id="statue-hoplita" title="Hoplita">⚔️</div>
+            <div class="rank-statue" id="statue-centurion" title="Centurión">🦅</div>
+            <div class="rank-statue" id="statue-filosofo" title="Filósofo Rey">👑</div>
+        </div>
+        <div class="ascension-bar-bg"><div id="ascension-fill" class="ascension-bar-fill"></div></div>
+    </div>
+    
+    <!-- CONTENEDOR SCROLLABLE PARA LAS MISIONES -->
+    <div class="scroll-container">
+        <div class="phase-container phase-1">
+            <h3>FASE I: EL RECLUTA</h3>
+            <div id="grid-recluta" class="missions-grid">
+                <!-- JS inyectará las misiones aquí -->
+            </div>
+        </div>
+        <div class="phase-container phase-2">
+            <h3>FASE II: EL HOPLITA</h3>
+            <div id="grid-hoplita" class="missions-grid">
+                <!-- JS inyectará las misiones aquí -->
+            </div>
+        </div>
+        <div class="phase-container phase-3">
+            <h3>FASE III: EL CENTURIÓN</h3>
+            <div id="grid-centurion" class="missions-grid">
+                <!-- JS inyectará las misiones aquí -->
+            </div>
+        </div>
+        <div class="phase-container phase-4">
+            <h3>FASE IV: EL FILÓSOFO REY</h3>
+            <div id="grid-filosofo" class="missions-grid">
+                <!-- JS inyectará las misiones aquí -->
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VISTA 4: DIARIO (CÓDICE) -->
+<section id="view-reflection" class="view">
+    <div class="codex-stage">
+        <div id="codex-card" class="codex-glass">
+            <div class="codex-header">
+                <span id="codex-date" class="codex-meta">SABIDURÍA</span>
+                <div class="meta-controls">
+                    <button onclick="StoicQuest.Codex.speak()" class="icon-control" title="Escuchar Sabio"><i class="fas fa-volume-up"></i></button>
+                    <button onclick="StoicQuest.UI.toggleImmersion()" class="icon-control" id="immersion-btn" title="Atmósfera Zen"><i class="fas fa-om"></i></button>
+                </div>
+            </div>
+            <div class="codex-content">
+                <div id="reflection-quote" class="quote-text"></div>
+                <div id="reflection-author" class="author-text"></div>
+                <div id="reflection-explanation" class="explanation-box"></div>
+            </div>
+            
+            <textarea id="reflection-input" class="parchment-input" placeholder="Escribe tu reflexión privada aquí..."></textarea>
+            
+            <!-- NUEVO: Medidor de Profundidad -->
+            <div class="depth-meter-container" style="margin-bottom: 25px; padding: 0 10px;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: #888; margin-bottom: 8px; font-family: 'Orbitron'; letter-spacing: 1px;">
+                    <span>PROFUNDIDAD DE PENSAMIENTO</span>
+                    <span id="depth-status">VACÍO</span>
+                </div>
+                <div style="width: 100%; height: 4px; background: #222; border-radius: 2px; overflow: hidden; border: 1px solid #333;">
+                    <div id="depth-bar" style="width: 0%; height: 100%; background: #555; transition: width 0.4s ease, background 0.4s ease;"></div>
+                </div>
+            </div>
+
+            <div class="codex-actions">
+                <button class="action-btn" onclick="StoicQuest.Codex.save()" title="Guardar en mi Bóveda Privada"><i class="fas fa-save"></i></button>
+                <!-- NUEVO: Botón Puente al Ágora -->
+                <button class="action-btn" onclick="StoicQuest.Codex.saveAndPublish()" title="Guardar y Compartir en el Ágora" style="border-color: #00aaff; color: #00aaff; box-shadow: 0 0 10px rgba(0,170,255,0.2);"><i class="fas fa-bullhorn"></i></button>
+                <button class="action-btn primary" onclick="StoicQuest.Codex.next()" title="Siguiente Reflexión"><i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VISTA 5: HISTORIAL / BÓVEDA -->
+<section id="view-history" class="view">
+    <div class="glass-panel" style="max-width: 900px; margin: 0 auto;">
+        
+        <div class="vault-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:15px;">
+            <h2 class="marble-title" style="margin:0;">LA BÓVEDA</h2>
+            <div class="vault-controls" style="display:flex; gap:10px; flex-grow:1; justify-content:flex-end;">
+                <input type="text" id="vault-search" placeholder="Buscar en tus memorias..." onkeyup="StoicQuest.Vault.filter()" class="glass-input" style="max-width:250px; margin:0;">
+                <button onclick="StoicQuest.Vault.export()" class="cta-btn outline small" title="Descargar Memorias"><i class="fas fa-scroll"></i> EXPORTAR</button>
+            </div>
+        </div>
+        
+        <!-- Filtros -->
+        <div class="vault-filters" style="display:flex; gap:10px; margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:15px; overflow-x:auto;">
+            <button class="tab-btn active" onclick="StoicQuest.Vault.setFilter('all', this)">TODO</button>
+            <button class="tab-btn" onclick="StoicQuest.Vault.setFilter('mission_journal', this)">⚔️ MISIONES</button>
+            <button class="tab-btn" onclick="StoicQuest.Vault.setFilter('daily_reflection', this)">📖 REFLEXIONES</button>
+        </div>
+
+        <!-- Cuadrícula de Pergaminos -->
+        <div id="vault-grid" class="vault-grid">
+            <!-- JS inyectará los pergaminos aquí -->
+        </div>
+        
+        <!-- Estado Vacío -->
+        <div id="vault-empty" style="display:none; text-align:center; padding: 40px 20px; color:#666;">
+            <i class="fas fa-feather-alt" style="font-size:3rem; color:#444; margin-bottom:15px;"></i>
+            <p style="font-family: 'Cinzel'; font-size: 1.2rem; color: #888;">Tu bóveda está vacía.</p>
+            <p style="font-size: 0.9rem;">La tinta aún no ha tocado el pergamino. Completa misiones o escribe en tu diario.</p>
+        </div>
+    </div>
+</section>
+
+<!-- VISTA 6: EL ÁGORA (LA CORTE DE LOS DIOSES) -->
+            <section id="view-community" class="view">
+                <div class="glass-panel" style="max-width:850px; margin:0 auto; padding-top:10px; min-height: 85vh; display: flex; flex-direction: column; background: rgba(5,5,5,0.95); border: 1px solid #333; box-shadow: 0 0 50px rgba(255,215,0,0.05);">
+                    
+                    <!-- ENCABEZADO LUJOSO DE LA CORTE -->
+                    <div class="corte-header">
+                        <div class="corte-laurel left">🌿</div>
+                        <div class="corte-title-box">
+                            <h2 class="corte-title">LA CORTE</h2>
+                            <p class="corte-subtitle">El Senado de la Legión. Habla con honor o guarda silencio.</p>
+                            <!-- BOTÓN DE LEYES -->
+                            <button onclick="document.getElementById('agora-rules').classList.toggle('active')" class="cta-btn outline small" style="margin-top: 15px; border-color: #ff4444; color: #ff4444; font-size: 0.7rem;"><i class="fas fa-scroll"></i> LEYES DE LA CORTE</button>
+                        </div>
+                        <div class="corte-laurel right">🌿</div>
+                        <button onclick="StoicQuest.Agora.render()" class="cta-btn small outline btn-refresh-corte" title="Actualizar Pergaminos"><i class="fas fa-sync"></i></button>
+                    </div>
+
+                    <!-- LEYES DE LA CORTE (Desplegable) -->
+                    <div id="agora-rules" class="agora-rules-panel">
+                        <h4 style="color: #ff4444; font-family: 'Orbitron'; margin-top: 0; font-size: 1rem;">📜 LOS 4 MANDAMIENTOS</h4>
+                        <ol style="padding-left: 15px; margin-bottom: 0; color: #ccc; font-family: 'Montserrat'; font-size: 0.85rem; line-height: 1.6;">
+                            <li style="margin-bottom: 10px;"><strong style="color:#fff;">Honor y Respeto:</strong> Cero discriminación, insultos o toxicidad. Ataca el argumento, nunca al guerrero.</li>
+                            <li style="margin-bottom: 10px;"><strong style="color:#fff;">Foco de Élite:</strong> Solo temas de negocios, filosofía, hábitos y mejora personal. El ruido mundano será eliminado.</li>
+                            <li style="margin-bottom: 10px;"><strong style="color:#fff;">Vulnerabilidad Estratégica:</strong> Expón tus problemas reales sin miedo a ser juzgado. La Legión está aquí para forjar soluciones conjuntas.</li>
+                            <li><strong style="color:#ff4444;">Exilio Inmediato:</strong> Quien use este espacio para el mal gusto o rompa este pacto, será desterrado del Templo para siempre.</li>
+                        </ol>
+                    </div>
+
+                    <!-- PESTAÑAS DE NAVEGACIÓN (Ahora son 4) -->
+                    <div class="agora-tabs" style="display: flex; gap: 5px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,215,0,0.2); padding-bottom: 10px; overflow-x: auto;">
+                        <button id="tab-aportes" class="agora-tab-btn active" onclick="StoicQuest.Agora.switchTab('aportes')"><i class="fas fa-scroll"></i> PERGAMINOS</button>
+                        <button id="tab-tendencias" class="agora-tab-btn" onclick="StoicQuest.Agora.switchTab('tendencias')"><i class="fas fa-fire"></i> TENDENCIAS</button>
+                        <button id="tab-debates" class="agora-tab-btn" onclick="StoicQuest.Agora.switchTab('debates')"><i class="fas fa-balance-scale"></i> TRIBUNAL</button>
+                        <button id="tab-preguntas" class="agora-tab-btn" onclick="StoicQuest.Agora.switchTab('preguntas')"><i class="fas fa-question-circle"></i> DUDAS APP</button>
+                    </div>
+
+                    <!-- PANELES DE ADMIN (Solo visibles para ti) -->
+                    <div id="admin-agora-panel" style="display:none;">
+                        <div style="background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(0,0,0,0.8)); border: 1px solid var(--gold); padding: 15px; margin-bottom: 10px; border-radius: 8px;">
+                            <h4 style="color: var(--gold); font-family: 'Orbitron'; margin-top: 0; margin-bottom: 10px;"><i class="fas fa-crown"></i> EMITIR DECRETO</h4>
+                            <textarea id="admin-agora-input" class="glass-input" placeholder="Escribe una regla o noticia oficial..." style="min-height:50px; border-color: var(--gold);"></textarea>
+                            <button onclick="StoicQuest.Agora.publishAdminPost('decreto')" class="cta-solid-gold" style="width: 100%; padding: 8px; font-size: 0.8rem;">FIJAR DECRETO 📌</button>
+                        </div>
+                        <div style="background: linear-gradient(135deg, rgba(0,255,255,0.1), rgba(0,0,0,0.8)); border: 1px solid #00ffff; padding: 15px; margin-bottom: 20px; border-radius: 8px;">
+                            <h4 style="color: #00ffff; font-family: 'Orbitron'; margin-top: 0; margin-bottom: 10px;"><i class="fas fa-ad"></i> ESTRADO DEL MERCADER (PUBLICIDAD)</h4>
+                            <textarea id="admin-ad-text" class="glass-input" placeholder="Texto persuasivo del anuncio..." style="min-height:50px; border-color: #00ffff;"></textarea>
+                            <input type="url" id="admin-ad-link" class="glass-input" placeholder="https://enlace-del-cliente.com" style="border-color: #00ffff;">
+                            <button onclick="StoicQuest.Agora.publishAdminPost('ad')" class="cta-btn" style="background: #00ffff; color: #000; width: 100%; padding: 8px; font-size: 0.8rem; border: none; font-weight: bold;">FIJAR ANUNCIO 📢</button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL DE CREACIÓN: APORTES -->
+                    <div id="panel-create-aporte" class="create-post-panel glass-panel" style="margin-bottom: 20px; border-color: rgba(255,255,255,0.1); padding: 20px; background: #0a0a0a;">
+                        <h3 style="font-family:'Orbitron'; color:#fff; font-size:0.8rem; margin-bottom:10px;"><i class="fas fa-pen-nib" style="color:var(--gold);"></i> TU APORTE A LA LEGIÓN</h3>
+                        <textarea id="agora-input" class="glass-input" placeholder="Comparte una victoria, una reflexión o tu progreso..." style="min-height:80px; background: #000;"></textarea>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top: 10px;">
+                            <select id="agora-virtue" style="background:#111; color:#ccc; border:1px solid #333; padding:8px; border-radius:4px; flex-grow:1; font-family: 'Montserrat';">
+                                <option value="SABIDURÍA">📘 SABIDURÍA</option>
+                                <option value="CORAJE">⚔️ CORAJE</option>
+                                <option value="JUSTICIA">⚖️ JUSTICIA</option>
+                                <option value="TEMPLANZA">🛡️ TEMPLANZA</option>
+                            </select>
+                            <input type="file" id="agora-file-upload" accept="image/*" style="display:none;" onchange="StoicQuest.Agora.previewImage()">
+                            <button class="action-btn" onclick="document.getElementById('agora-file-upload').click()" title="Adjuntar Foto"><i class="fas fa-camera"></i></button>
+                            <button id="btn-publish-agora" onclick="StoicQuest.Agora.publish('aporte', this)" class="cta-btn small" style="width:auto; padding:10px 20px;">PUBLICAR <i class="fas fa-paper-plane"></i></button>
+                        </div>
+                        <div id="agora-image-preview" style="color:var(--gold); font-size:0.75rem; margin-top:10px; display:none; background: rgba(255,215,0,0.1); padding: 5px 10px; border-radius: 4px;">📸 Imagen lista</div>
+                    </div>
+
+                    <!-- PANEL DE CREACIÓN: DEBATES -->
+                    <div id="panel-create-debate" class="create-post-panel glass-panel" style="display:none; margin-bottom: 20px; border-color: #ff4444; padding: 20px; background: linear-gradient(135deg, rgba(40,0,0,0.8), #000);">
+                        <h3 style="font-family:'Orbitron'; color:#ff4444; font-size:0.8rem; margin-bottom:10px;"><i class="fas fa-balance-scale"></i> CONVOCA AL TRIBUNAL</h3>
+                        <p style="font-size: 0.75rem; color: #aaa; margin-bottom: 10px;">Plantea un dilema moral o de negocios. La Legión juzgará y votará la mejor solución.</p>
+                        <textarea id="debate-input" class="glass-input" placeholder="Ej: Tienes un socio que no trabaja pero puso el capital inicial. ¿Qué haces?" style="min-height:80px; border-color: #ff4444; background: #000;"></textarea>
+                        <div style="text-align: right; margin-top: 10px;">
+                            <button id="btn-publish-debate" onclick="StoicQuest.Agora.publish('debate', this)" class="cta-btn small" style="background: #ff4444; color: #fff; border: none;">ABRIR TRIBUNAL <i class="fas fa-gavel"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL DE CREACIÓN: PREGUNTAS APP (NUEVO) -->
+                    <div id="panel-create-pregunta" class="create-post-panel glass-panel" style="display:none; margin-bottom: 20px; border-color: #00aaff; padding: 20px; background: linear-gradient(135deg, rgba(0,20,40,0.8), #000);">
+                        <h3 style="font-family:'Orbitron'; color:#00aaff; font-size:0.8rem; margin-bottom:10px;"><i class="fas fa-question-circle"></i> DUDAS SOBRE EL TEMPLO</h3>
+                        <p style="font-size: 0.75rem; color: #aaa; margin-bottom: 10px;">¿No sabes cómo equipar una reliquia? ¿Dudas sobre la Arena? Pregunta aquí y la comunidad o El Mentor te responderán.</p>
+                        <textarea id="pregunta-input" class="glass-input" placeholder="Ej: ¿Cómo funciona el Tributo Diario del Búho?" style="min-height:80px; border-color: #00aaff; background: #000;"></textarea>
+                        <div style="text-align: right; margin-top: 10px;">
+                            <button id="btn-publish-pregunta" onclick="StoicQuest.Agora.publish('pregunta', this)" class="cta-btn small" style="background: #00aaff; color: #fff; border: none;">PREGUNTAR <i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- CONTENEDOR DEL FEED -->
+                    <div id="community-feed" class="feed-scroll-area" style="padding: 0;">
+                        <div style="text-align:center; padding:20px; color:#666;">Abriendo las puertas de la Corte...</div>
+                    </div>
+
+                    <button id="btn-load-more-agora" onclick="StoicQuest.Agora.render(true)" class="cta-btn outline" style="display:none; margin: 20px auto 30px; width: 80%; border-color: #444; color: #888;">
+                        LEER MÁS PERGAMINOS <i class="fas fa-chevron-down"></i>
+                    </button>
+
+                </div>
+            </section>
+
+<!-- VISTA 7: ARMERÍA -->
+<section id="view-armory" class="view">
+    <div class="glass-panel settings-container" style="max-width: 1000px;">
+        <div class="armory-header">
+            <h2 class="marble-title">LA ARMERÍA</h2>
+            <div class="currency-display">
+                <span class="currency-label">DISPONIBLE:</span>
+                <span id="wallet-amount" class="currency-amount">0 PH</span>
+            </div>
+        </div>
+        <p style="text-align:center; color:#888; margin-bottom:30px;">Gasta tu honor en reliquias. Tu rango histórico permanecerá intacto.</p>
+        <div id="armory-grid" class="tarot-grid"></div>
+    </div>
+</section>
+
+<!-- VISTA 8: EL ARSENAL (MONETIZACIÓN) -->
+<section id="view-arsenal" class="view">
+    <div class="glass-panel" style="max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
+        
+        <div class="armory-header" style="text-align: center; margin-bottom: 40px;">
+            <h2 class="marble-title" style="color:var(--gold); font-size: 2.5rem; text-shadow: 0 0 20px rgba(255,215,0,0.5);">EL ARSENAL</h2>
+            <p style="color:#aaa; font-size:1rem; font-family: 'Montserrat';">Invierte en tu mente. Forja tu legado en el mundo real.</p>
+        </div>
+
+        <!-- ========================================== -->
+                    <!-- LA COPA SECRETA: EL MASTERMIND (FILTRO)    -->
+                    <!-- ========================================== -->
+                    <div class="mastermind-wrapper">
+                        <div class="mastermind-card" onclick="initiateOffering('elite_mastermind', '99.99', 'El Cónclave 777', 'Pago único para acceso vitalicio al Mastermind Privado.')">
+                            <div class="mastermind-icon">👁️‍🗨️</div>
+                            <h3 class="mastermind-title">EL CÓNCLAVE 777 <br><span style="font-size:0.5em; color:#aaa; letter-spacing: 3px;">MASTERMIND GLOBAL</span></h3>
+                            
+                            <p class="mastermind-desc">
+                                Esta es la copa secreta. Un círculo cerrado de mentes maestras. No buscamos seguidores, buscamos <b>socios y creadores</b>.<br><br>
+                                Un <b>pago único de por vida</b> para entrar a la sala donde se forjan imperios, se crean negocios de élite y se planea el impacto real en la humanidad y la naturaleza.
+                            </p>
+
+                            <!-- EL FILTRO PSICOLÓGICO -->
+                            <div style="background: rgba(255,0,0,0.1); border-left: 3px solid #ff4444; padding: 15px; margin-bottom: 25px; text-align: left;">
+                                <p style="color: #ff4444; font-family: 'Orbitron'; font-size: 0.8rem; margin: 0 0 5px 0;">⚠️ ADVERTENCIA DE INGRESO:</p>
+                                <p style="color: #ccc; font-size: 0.85rem; margin: 0; line-height: 1.5;">Pagar no garantiza tu permanencia. Si entras a esta mesa y no aportas una idea de negocio real, un proyecto de impacto o valor a la Legión en tus primeros 7 días, <b>serás expulsado sin derecho a reembolso</b>. Solo para mentes serias.</p>
+                            </div>
+                            
+                            <div class="mastermind-price">PAGO ÚNICO: $99.99 USD</div>
+                            <button class="mastermind-btn">ACEPTO EL RIESGO. FORJAR MI ASIENTO</button>
+                        </div>
+                    </div>
+
+        
+        <!-- ========================================== -->
+                    <!-- LA FORJA MENTAL: MENTORÍA 1 A 1 (NUEVO)    -->
+                    <!-- ========================================== -->
+                    <div class="mastermind-wrapper" style="margin-bottom: 60px; background: linear-gradient(60deg, #C0C0C0, #ffffff, #C0C0C0, #888, #ffffff); box-shadow: 0 0 40px rgba(255, 255, 255, 0.2);">
+                        <div class="mastermind-card" onclick="initiateOffering('mentorship', '0', 'La Forja Mental (1 a 1)', 'Sesión privada con El Mentor.')">
+                            <div class="mastermind-icon" style="filter: drop-shadow(0 0 20px #ffffff); color: #ffffff;">🧠</div>
+                            <h3 class="mastermind-title" style="color: #ffffff; text-shadow: 0 0 15px rgba(255,255,255,0.5);">LA FORJA MENTAL <br><span style="font-size:0.5em; color:#aaa; letter-spacing: 3px;">CONSULTORÍA PRIVADA</span></h3>
+                            
+                            <p class="mastermind-desc">
+                                No tienes que librar esta batalla solo. Siéntate a la mesa con El Mentor.<br><br>
+                                Una sesión privada, cruda y directa para auditar tu vida, resolver un problema estancado o estructurar tu próximo gran negocio. Tú eliges el campo de batalla: <b>Chat Táctico</b> o <b>Videollamada de Élite</b>.
+                            </p>
+                            
+                            <button class="mastermind-btn" style="border-color: #ffffff; color: #ffffff;">SOLICITAR AUDIENCIA</button>
+                        </div>
+                    </div>
+
+        <!-- 1. RELIQUIAS DE ÉLITE (NUEVO - COMPRAS CON PAYPAL) -->
+        <div style="margin-bottom: 50px;">
+            <h3 style="font-family: 'Orbitron'; color: #fff; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 20px;"><i class="fas fa-gem" style="color: #00ffff;"></i> RELIQUIAS DE ÉLITE (EXCLUSIVAS)</h3>
+            <p style="font-size: 0.85rem; color: #888; margin-bottom: 20px;">Estas reliquias no se compran con Honor (PH). Son el símbolo definitivo de los Mecenas que sostienen este Templo. Otorgan estatus inmediato en la Legión.</p>
+            <div id="elite-relics-grid" class="tarot-grid">
+                <!-- JS inyectará las reliquias élite aquí -->
+            </div>
+        </div>
+
+        <!-- 2. CONOCIMIENTO (EBOOKS HOTMART) -->
+        <div style="margin-bottom: 50px;">
+            <h3 style="font-family: 'Orbitron'; color: #fff; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 20px;"><i class="fas fa-book-open" style="color: var(--gold);"></i> LOS MANUSCRITOS DEL MENTOR</h3>
+            <div id="arsenal-grid" class="arsenal-grid">
+                <!-- JS inyectará los libros aquí -->
+            </div>
+        </div>
+
+        <!-- 3. TEMPLO DE LA GRATITUD (DONACIONES) -->
+                    <div class="temple-wrapper">
+                        <h3 class="temple-title">🏛️ TEMPLO DE LA GRATITUD</h3>
+                        <p class="temple-subtitle">"Lo que hacemos por otros, lo hacemos por nosotros mismos." — Sympatheia</p>
+                        
+                        <div class="temple-grid">
+                            <div class="offering-card tier-1" onclick="initiateOffering('libation', '5.00', 'La Libación', 'Una ofrenda de gratitud pura para sostener los servidores del templo.')">
+                                <div class="offering-icon">🍷</div>
+                                <h4>LA LIBACIÓN</h4>
+                                <p>Gratitud pura. Ayuda a mantener la app sin anuncios.</p>
+                                <span class="offering-price">$5.00 USD</span>
+                                <div class="offering-btn">OFRECER</div>
+                            </div>
+
+                            <!-- CORRECCIÓN: OFRENDA LIBRE (SIN PROMESA DE WHATSAPP) -->
+                            <div class="offering-card tier-2" onclick="initiateOffering('free_donation', '0', 'Ofrenda Libre', 'Tú decides el monto y el propósito. Los dioses te observan.')" style="border-color: var(--gold);">
+                                <div class="offering-badge" style="background: var(--gold); color: #000;">HONOR</div>
+                                <div class="offering-icon">🔥</div>
+                                <h4 style="color: var(--gold);">OFRENDA LIBRE</h4>
+                                <p>Aporta lo que dicte tu corazón. <br><b>Recompensa:</b> +100 PH por cada dólar y Estatus VIP en la Legión.</p>
+                                <span class="offering-price">MONTO VOLUNTARIO</span>
+                                <div class="offering-btn gold">FORJAR DESTINO</div>
+                            </div>
+
+                            <div class="offering-card tier-3" onclick="initiateOffering('sympatheia', '20.00', 'Sympatheia', 'Tu aporte se convierte en ayuda humanitaria real. Tú decides el monto (Mínimo $20 USD).')">
+                                <div class="offering-badge" style="background: #00ffff; color: #000;">LEGADO</div>
+                                <div class="offering-icon">🌍</div>
+                                <h4>SYMPATHEIA</h4>
+                                <p>Ayuda real al mundo. Tu oro se convierte en comida y vida para otros.</p>
+                                <span class="offering-price">DESDE $20.00 USD</span>
+                                <div class="offering-btn diamond">UNIRSE A LA CAUSA</div>
+                            </div>
+                        </div>
+                    </div>
+</section>
+
+<!-- MODAL DE PAGO PAYPAL (ACTUALIZADO) -->
+<div id="payment-modal" class="apotheosis-screen" style="z-index: 15000; background: rgba(0,0,0,0.95);">
+    <div class="glass-panel" style="max-width: 400px; text-align: center; border: 1px solid var(--gold); position: relative;">
+        <button onclick="closePaymentModal()" style="position: absolute; top: 10px; right: 10px; background: none; border: none; color: #fff; cursor: pointer; font-size: 1.5rem;">&times;</button>
+        
+        <h3 id="pay-title" class="marble-title" style="color:var(--gold); margin-bottom:5px;">OFRENDA</h3>
+        <p id="pay-desc" style="color:#aaa; font-size:0.9rem; margin-bottom:20px;">...</p>
+        
+        <!-- NUEVO: Campos para Ofrenda Libre (Ocultos por defecto) -->
+        <div id="custom-donation-fields" style="display:none; margin-bottom: 20px; text-align: left; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px; border: 1px solid #333;">
+            <label style="color:var(--gold); font-size:0.75rem; font-family:'Orbitron';">MONTO A OFRECER (USD):</label>
+            <input type="number" id="custom-amount" class="glass-input" min="1" value="10" style="margin-bottom: 15px; font-size: 1.2rem; font-weight: bold; color: #fff;">
+            
+            <label style="color:var(--gold); font-size:0.75rem; font-family:'Orbitron';">PROPÓSITO DE TU OFRENDA:</label>
+            <textarea id="custom-message" class="glass-input" placeholder="Ej: Para mejorar los servidores, para caridad, en honor a..." rows="2" style="margin-bottom: 0;"></textarea>
+        </div>
+
+        <!-- NUEVO: Campos para Mentoría 1 a 1 (Ocultos por defecto) -->
+                <div id="mentorship-fields" style="display:none; margin-bottom: 20px; text-align: left; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px; border: 1px solid #fff;">
+                    <label style="color:#fff; font-size:0.75rem; font-family:'Orbitron';">MODALIDAD Y TIEMPO:</label>
+                    <select id="mentor-type" class="glass-input" style="margin-bottom: 15px; font-weight: bold; color: var(--gold);">
+                        <!-- Puedes ajustar estos precios a lo que consideres justo -->
+                        <option value="chat_45">Chat Táctico (45 min) - $29.99 USD</option>
+                        <option value="call_60">Videollamada Élite (60 min) - $79.99 USD</option>
+                    </select>
+                    
+                    <label style="color:#fff; font-size:0.75rem; font-family:'Orbitron';">TEMA PRINCIPAL A TRATAR:</label>
+                    <textarea id="mentor-topic" class="glass-input" placeholder="Ej: Estructurar un negocio, falta de disciplina, un problema personal..." rows="2" style="margin-bottom: 15px;"></textarea>
+
+                    <label style="color:#fff; font-size:0.75rem; font-family:'Orbitron';">TU WHATSAPP O CORREO:</label>
+                    <input type="text" id="mentor-contact" class="glass-input" placeholder="Ej: +57 300... o correo@..." style="margin-bottom: 0;">
+                </div>
+
+        <div id="paypal-button-container"></div>
+        <p style="font-size:0.6rem; color:#666; margin-top:15px;"><i class="fas fa-lock"></i> Transacción Segura vía PayPal</p>
+    </div>
+</div>
+
+<!-- NUEVO: MODAL BIENVENIDA A LA ÉLITE (WHATSAPP) -->
+<div id="elite-welcome-modal" class="apotheosis-screen" style="z-index: 30000; background: rgba(0,0,0,0.98);">
+    <div class="god-ray"></div>
+    <div class="glass-panel" style="max-width: 500px; text-align: center; border-color: #00ff88; box-shadow: 0 0 50px rgba(0,255,136,0.3); position: relative; z-index: 2;">
+        <div style="font-size: 5rem; margin-bottom: 10px; animation: float 3s infinite;">🏛️</div>
+        <h2 class="marble-title" style="color:#00ff88; font-size: 2rem; margin-bottom: 5px;">BIENVENIDO A LA ÉLITE</h2>
+        <p style="color: #ccc; font-family: 'Montserrat'; line-height: 1.6; margin-bottom: 20px;">Tu ofrenda ha sido aceptada. Te has ganado un asiento en la Mesa de los Dioses. Únete al Cónclave para materializar el futuro junto al Mentor.</p>
+        
+        <!-- ENLACE OFICIAL DE WHATSAPP -->
+        <a href="https://chat.whatsapp.com/JbKmr5kxfshEDUq03guAxK" target="_blank" class="cta-btn" style="background: #25D366; color: white; text-decoration: none; display: inline-block; border: none; font-size: 1.1rem; padding: 15px; margin-bottom: 15px; font-weight: bold;">
+            <i class="fab fa-whatsapp" style="font-size: 1.3rem; margin-right: 5px;"></i> ENTRAR AL GRUPO PRIVADO
+        </a>
+        
+        <button onclick="document.getElementById('elite-welcome-modal').classList.remove('active')" class="cta-btn outline small" style="border-color: #555; color: #888;">CERRAR</button>
+    </div>
+</div>
+
+<!-- VISTA 9: CONTROL -->
+<section id="view-settings" class="view">
+    <div class="glass-panel settings-container">
+        <h2 class="marble-title">SALA DE CONTROL</h2>
+        
+        <div class="control-group">
+            <label style="font-size:0.8rem;color:#888;">IDENTIDAD PÚBLICA</label>
+            <div style="display:flex;gap:10px;">
+                <input type="text" id="settings-name" class="glass-input" placeholder="Nombre Guerrero">
+                <button onclick="StoicQuest.UI.saveIdentity()" class="cta-btn small icon-only"><i class="fas fa-save"></i></button>
+            </div>
+            
+            <div style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                <label class="control-label" style="color:var(--gold); font-family:'Orbitron'; font-size:0.8rem;">ELIGE TU ENCARNACIÓN</label>
+                <p style="font-size:0.7rem; color:#888; margin-bottom:15px;">Tu material evoluciona con tu Honor (PH): Barro, Plata, Oro y Diamante.</p>
+                
+                <!-- Cuadrícula de Avatares -->
+                <div id="avatar-grid" class="avatar-grid"></div>
+                
+                <!-- Barra de Progreso de Material -->
+                <div style="text-align:center; margin-top:20px; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px; border: 1px solid #333;">
+                    <p id="material-status" style="font-size:0.8rem; color:#aaa; margin-bottom:10px; font-family:'Orbitron';">MATERIAL ACTUAL: <span id="mat-name">BARRO</span></p>
+                    <div style="width: 100%; background: #111; height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid #444;">
+                        <div id="material-progress" style="width: 0%; height: 100%; background: var(--gold); transition: width 1s ease-in-out; box-shadow: 0 0 10px var(--gold);"></div>
+                    </div>
+                    <p id="material-next" style="font-size:0.65rem; color:#888; margin-top:8px;">Faltan -- PH para el siguiente material</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE HERRAMIENTAS Y GUÍA -->
+        <div style="margin-top: 20px; border-top: 1px solid #333; padding-top: 20px;">
+            <p style="font-size:0.7rem; color:#666; margin-bottom:10px;">HERRAMIENTAS DEL TEMPLO</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button id="btn-export" onclick="exportParchment()" class="cta-btn outline" style="border-color: #aaa; color: #fff;">
+                    <i class="fas fa-file-export" style="color:var(--gold); margin-right:5px;"></i> Descargar mi Papiro
+                </button>
+
+                <!-- BOTÓN PARA INSTALAR LA APP -->
+                            <button id="btn-install-app" class="cta-btn outline" style="border-color: #00ff88; color: #00ff88; display: none; margin-top: 10px;">
+                                <i class="fas fa-mobile-alt" style="margin-right:5px;"></i> Instalar App en el Celular
+                            </button>
+                
+                <!-- AQUÍ ESTÁ EL NUEVO BOTÓN DE LA GUÍA -->
+                <button onclick="openGuide()" class="cta-btn outline" style="border-color: #00aaff; color: #00aaff;">
+                    <i class="fas fa-map-signs" style="margin-right:5px;"></i> Ver Guía del Templo
+                </button>
+            </div>
+        </div>
+
+        <div class="hazard-zone">
+                        <h3 class="hazard-title"><i class="fas fa-exclamation-triangle"></i> ZONA DE ENTROPÍA</h3>
+                        
+                        <!-- 1. RENACIMIENTO (Conserva PH y Reliquias) -->
+                        <button onclick="softReset()" class="artifact-btn style-steel">
+                            <div class="btn-glow"></div>
+                            <div class="btn-content">
+                                <i class="fas fa-sync-alt spin-hover"></i>
+                                <div class="btn-text">
+                                    <span class="btn-head">RENACIMIENTO</span>
+                                    <span class="btn-sub">Borra misiones y racha. Conserva PH y Reliquias.</span>
+                                </div>
+                            </div>
+                        </button>
+
+                        <!-- 2. QUEMAR DIARIO -->
+                        <button onclick="resetReflectionsOnly()" class="artifact-btn style-fire">
+                            <div class="btn-glow"></div>
+                            <div class="btn-content">
+                                <i class="fas fa-fire burn-hover"></i>
+                                <div class="btn-text">
+                                    <span class="btn-head">QUEMAR DIARIO</span>
+                                    <span class="btn-sub">Borra todas tus reflexiones guardadas.</span>
+                                </div>
+                            </div>
+                        </button>
+
+                        <!-- 3. ENTRAR EN EL VACÍO -->
+                        <button onclick="StoicQuest.Auth.logout()" class="artifact-btn style-void">
+                            <div class="btn-glow"></div>
+                            <div class="btn-content">
+                                <i class="fas fa-power-off pulse-hover"></i>
+                                <div class="btn-text">
+                                    <span class="btn-head">ENTRAR EN EL VACÍO</span>
+                                    <span class="btn-sub">Cerrar sesión de forma segura.</span>
+                                </div>
+                            </div>
+                        </button>
+
+                        <!-- 4. JUICIO FINAL (Borra PH, conserva Reliquias) -->
+                        <button onclick="fullReset()" class="artifact-btn style-doom">
+                            <div class="btn-glow"></div>
+                            <div class="btn-content">
+                                <i class="fas fa-skull-crossbones shake-hover"></i>
+                                <div class="btn-text">
+                                    <span class="btn-head">JUICIO FINAL</span>
+                                    <span class="btn-sub">Borra misiones, racha y PH. Conserva Reliquias.</span>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+    </div>
+</section>
+</main>
+
+<!-- EL FAMILIAR ESTOICO (BÚHO REALISTA + AROS 3D) -->
+                <div id="dom-pet-container">
+                    
+                    <!-- GLOBO DE DIÁLOGO -->
+                    <div id="pet-speech-bubble">Saludos, Guerrero.</div>
+
+                    <!-- ETIQUETA DE NOMBRE FIJA (777) -->
+                    <div id="pet-name-tag" title="Tu Guardián" style="position: absolute; top: -40px; background: rgba(10,10,10,0.9); border: 1px solid var(--pet-glow); padding: 4px 20px; border-radius: 20px; font-family: 'Orbitron'; font-size: 0.9rem; color: #fff; white-space: nowrap; z-index: 10; box-shadow: 0 0 15px var(--pet-glow); pointer-events: none;">
+                        <span id="pet-name-display" style="font-weight: 900; letter-spacing: 3px; color: var(--pet-glow);">777</span>
+                    </div>
+
+                    <!-- AURA MÁGICA -->
+                    <div id="dom-pet-aura"></div>
+                    
+                    <!-- NUEVOS AROS MÁGICOS 3D (Giroscopio) -->
+                    <div class="pet-3d-rings">
+                        <div class="ring ring1"></div>
+                        <div class="ring ring2"></div>
+                        <div class="ring ring3"></div>
+                    </div>
+
+                    <!-- IMAGEN REALISTA DEL BÚHO -->
+                    <img id="dom-pet-sprite" src="assets/buho.png" alt="Familiar" onclick="interactWithPet()" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1864/1864475.png'">
+
+                    <!-- NUEVO: BOTÓN DE TRIBUTO DIARIO -->
+                    <button id="btn-daily-tribute" onclick="claimDailyTribute(event)" class="cta-solid-gold" style="position: absolute; bottom: -60px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; padding: 8px 20px; white-space: nowrap; z-index: 20; box-shadow: 0 0 15px var(--gold); display: none; pointer-events: auto;">
+                        🎁 RECLAMAR TRIBUTO (+10 PH)
+                    </button>
+                </div>
+
+
+<!-- MODALES Y ELEMENTOS GLOBALES -->
+<div id="apotheosis-overlay" class="apotheosis-screen">
+    <div class="god-ray"></div>
+    <div id="apotheosis-content">
+</div>
+<button onclick="document.getElementById('apotheosis-overlay').classList.remove('active')" class="cta-btn" style="position:relative; z-index:100; max-width:200px; margin-top:20px;">CONTINUAR EL CAMINO</button>
+</div>
+<div id="oracle-feedback" class="oracle-mist"><div class="mist-content"><div class="mist-icon">👁️</div><h2 id="oracle-text" class="mist-text">...</h2></div></div>
+<div id="toast-container"></div>
+<div id="share-card-container" style="position:fixed; left:-9999px; top:0;">
+    <div id="share-card" class="share-card-layout">
+        <div class="sc-border">
+            <h1 class="sc-title">STOICQUEST</h1>
+            <div class="sc-avatar" style="font-size: 8rem; margin: 30px 0;">🦁</div>
+            <h2 id="sc-username" style="font-size: 4rem; margin: 0; text-transform: uppercase;">GUERRERO</h2>
+            <div class="sc-stats" style="display: flex; gap: 50px; margin: 50px 0;">
+                <div class="sc-stat-box" style="text-align: center;"><span style="font-size: 1.5rem; color: #888;">RANGO</span><br><span id="sc-rank" style="font-size: 3rem; color: #FFD700; font-weight: bold;">...</span></div>
+                <div class="sc-stat-box" style="text-align: center;"><span style="font-size: 1.5rem; color: #888;">RACHA</span><br><span id="sc-streak" style="font-size: 3rem; color: #FFD700; font-weight: bold;">0</span></div>
+            </div>
+            <p class="sc-quote" style="font-style: italic; font-size: 1.5rem; color: #aaa;">"El obstáculo es el camino."</p>
+            <div class="sc-footer" style="margin-top: 50px;"><div class="sc-watermark" style="font-family: 'Great Vibes'; color: #FFD700; font-size: 3rem;">by 777thementor</div></div>
+        </div>
+    </div>
+</div>
+<!-- MOLDE INVISIBLE PARA EL DIPLOMA DE MISIONES -->
+<div id="diploma-container" style="position:fixed; left:-9999px; top:0; z-index:-1000;">
+    <div id="diploma-card" style="width: 1000px; height: 700px; background: #050505; border: 15px solid var(--gold); padding: 50px; text-align: center; position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <div style="position: absolute; top: 20px; left: 20px; right: 20px; bottom: 20px; border: 2px dashed var(--gold); opacity: 0.5; pointer-events: none;"></div>
+        <i class="fas fa-university" style="font-size: 5rem; color: var(--gold); margin-bottom: 20px;"></i>
+        <h1 style="font-family: 'Cinzel'; font-size: 3.5rem; color: var(--gold); margin: 0; letter-spacing: 5px;">CERTIFICADO DE HONOR</h1>
+        <h3 style="font-family: 'Orbitron'; font-size: 1.5rem; color: #fff; margin: 10px 0 40px 0; letter-spacing: 2px;">LA LEGIÓN DE STOICQUEST OTORGA ESTE RECONOCIMIENTO A:</h3>
+        <h2 id="diploma-name" style="font-family: 'Great Vibes', cursive; font-size: 5rem; color: #fff; margin: 0; text-shadow: 0 0 20px rgba(255,255,255,0.5);">GUERRERO</h2>
+        <div style="width: 60%; height: 2px; background: var(--gold); margin: 20px auto 40px auto;"></div>
+        <p style="font-family: 'Montserrat'; font-size: 1.2rem; color: #ccc; max-width: 800px; line-height: 1.6; margin-bottom: 40px;">Por haber demostrado una disciplina inquebrantable, superando el dolor y la complacencia para completar con éxito la <strong id="diploma-phase" style="color:var(--gold);">FASE I</strong> del Camino del Héroe.</p>
+        <p id="diploma-quote" style="font-family: 'Cinzel'; font-style: italic; font-size: 1.3rem; color: var(--gold);">"El obstáculo es el camino."</p>
+        <div style="position: absolute; bottom: 40px; right: 50px; text-align: center;">
+            <div style="font-family: 'Great Vibes'; font-size: 2.5rem; color: var(--gold);">777TheMentor</div>
+            <div style="font-family: 'Orbitron'; font-size: 0.8rem; color: #888; border-top: 1px solid #888; padding-top: 5px;">FIRMA DEL MENTOR</div>
+        </div>
+    </div>
+</div>
+<div id="legal-modal" class="apotheosis-screen" style="z-index: 20000; background: rgba(0,0,0,0.95);"></div>
+<div id="welcome-modal" class="apotheosis-screen" style="z-index: 20000; background: rgba(0,0,0,0.98);"></div>
+<div id="payment-modal" class="apotheosis-screen" style="z-index: 15000; background: rgba(0,0,0,0.95);"></div>
+
+<!-- MODAL DE GUÍA (ONBOARDING) -->
+<div id="guide-modal" class="apotheosis-screen" style="z-index: 40000; background: rgba(0,0,0,0.95);">
+    <div class="glass-panel" style="max-width: 450px; text-align: center; position: relative; overflow: hidden; padding: 40px 20px; border-color: var(--gold);">
+        <button onclick="closeGuide()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; color: #888; cursor: pointer; font-size: 1.2rem; transition: 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#888'"><i class="fas fa-times"></i></button>
+        
+        <!-- Contenedor del Carrusel -->
+        <div id="guide-slider" style="display: flex; transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1); width: 400%;">
+            
+            <!-- Paso 1 -->
+            <div class="guide-step" style="width: 25%; flex-shrink: 0; padding: 0 20px; box-sizing: border-box;">
+                <i class="fas fa-crosshairs" style="font-size: 4rem; color: var(--gold); margin-bottom: 20px; filter: drop-shadow(0 0 15px var(--gold));"></i>
+                <h3 style="font-family: 'Orbitron'; color: #fff; margin-bottom: 10px;">1. LA FORJA (MISIONES)</h3>
+                <p style="color: #aaa; font-size: 0.9rem; line-height: 1.6;">Tu camino empieza aquí. Completa retos en el mundo real, marca tu victoria y gana <b>Puntos de Honor (PH)</b>. Supera las 4 fases para alcanzar la Inmortalidad.</p>
+            </div>
+            
+            <!-- Paso 2 -->
+            <div class="guide-step" style="width: 25%; flex-shrink: 0; padding: 0 20px; box-sizing: border-box;">
+                <i class="fas fa-book" style="font-size: 4rem; color: #00aaff; margin-bottom: 20px; filter: drop-shadow(0 0 15px #00aaff);"></i>
+                <h3 style="font-family: 'Orbitron'; color: #fff; margin-bottom: 10px;">2. LA MENTE (DIARIO)</h3>
+                <p style="color: #aaa; font-size: 0.9rem; line-height: 1.6;">Lee la sabiduría de los antiguos, reflexiona y escribe. Tus pensamientos se guardarán en tu <b>Bóveda</b>. Si tu idea es brillante, compártela con la Legión.</p>
+            </div>
+            
+            <!-- Paso 3 -->
+            <div class="guide-step" style="width: 25%; flex-shrink: 0; padding: 0 20px; box-sizing: border-box;">
+                <i class="fas fa-gavel" style="font-size: 4rem; color: #ff4500; margin-bottom: 20px; filter: drop-shadow(0 0 15px #ff4500);"></i>
+                <h3 style="font-family: 'Orbitron'; color: #fff; margin-bottom: 10px;">3. LA LEGIÓN (ÁGORA Y ARENA)</h3>
+                <p style="color: #aaa; font-size: 0.9rem; line-height: 1.6;">Debate ideas de negocio en el <b>Ágora</b>. Compite en la <b>Arena</b> mensual. Los 3 primeros lugares ganan reliquias exclusivas y acceso al Cónclave.</p>
+            </div>
+            
+            <!-- Paso 4 -->
+            <div class="guide-step" style="width: 25%; flex-shrink: 0; padding: 0 20px; box-sizing: border-box;">
+                <i class="fas fa-gem" style="font-size: 4rem; color: #00ffff; margin-bottom: 20px; filter: drop-shadow(0 0 15px #00ffff);"></i>
+                <h3 style="font-family: 'Orbitron'; color: #fff; margin-bottom: 10px;">4. LA ÉLITE (ARSENAL)</h3>
+                <p style="color: #aaa; font-size: 0.9rem; line-height: 1.6;">Usa tus PH en la Armería para cambiar tu avatar. O entra al <b>Arsenal</b>, conviértete en Mecenas y obtén acceso directo a nuestro grupo privado de WhatsApp.</p>
+            </div>
+
+        </div>
+
+        <!-- Puntos de Progreso -->
+        <div style="margin-top: 30px; display: flex; justify-content: center; gap: 8px;" id="guide-dots">
+            <div class="guide-dot active"></div>
+            <div class="guide-dot"></div>
+            <div class="guide-dot"></div>
+            <div class="guide-dot"></div>
+        </div>
+
+        <!-- Botón de Acción -->
+        <div style="margin-top: 30px;">
+            <button id="btn-guide-next" onclick="nextGuideStep()" class="cta-solid-gold" style="width: 100%; padding: 12px; font-size: 1rem;">SIGUIENTE <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE RECOMPENSA DE TEMPORADA (APOTEOSIS) -->
+        <div id="season-reward-modal" class="apotheosis-screen" style="z-index: 25000; background: rgba(0,0,0,0.98);">
+            <div class="god-ray"></div>
+            <div class="glass-panel" style="max-width: 500px; text-align: center; border-color: var(--gold); box-shadow: 0 0 50px rgba(255,215,0,0.3); position: relative; z-index: 2;">
+                <div id="reward-icon" style="font-size: 5rem; margin-bottom: 10px; animation: float 3s infinite;">👑</div>
+                <h2 class="marble-title" style="color:var(--gold); font-size: 2.2rem; margin-bottom: 5px; text-shadow: 0 0 20px var(--gold);">¡GLORIA ETERNA!</h2>
+                <p id="reward-subtitle" style="color: #ccc; font-family: 'Orbitron'; letter-spacing: 2px; margin-bottom: 20px;">HAS CONQUISTADO LA TEMPORADA</p>
+                
+                <div style="background: rgba(0,0,0,0.6); border: 1px solid #444; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: left;">
+                    <h3 id="reward-rank-text" style="color: #fff; margin-top: 0; text-align: center; font-family: 'Cinzel'; font-size: 1.5rem;">1ER LUGAR</h3>
+                    <ul style="list-style: none; padding: 0; color: #aaa; font-size: 1rem; line-height: 2; font-family: 'Montserrat';">
+                        <li id="reward-ph"><strong style="color:var(--gold);">💰 BOTÍN:</strong> +5000 PH</li>
+                        <li id="reward-title"><strong style="color:var(--gold);">📜 TÍTULO:</strong> DEUS EX MACHINA</li>
+                    </ul>
+                </div>
+                
+                <button id="btn-claim-reward" onclick="claimSeasonReward()" class="cta-solid-gold" style="width: 100%; font-size: 1.1rem;">RECLAMAR MI LEGADO</button>
+            </div>
+        </div>
+
+<!-- NUEVO: TOAST DE PRUEBA SOCIAL (ARSENAL) -->
+        <div id="social-proof-toast" class="social-proof-toast"></div>
+
+<!-- AUDIO -->
+<audio id="heroic-intro" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+<audio id="stone-seal-audio" src="https://assets.mixkit.co/active_storage/sfx/2569/2569-preview.mp3"></audio>
+<audio id="ambience-temple" src="https://assets.mixkit.co/active_storage/sfx/2434/2434-preview.mp3" loop></audio>
+<audio id="ambience-drone" src="https://assets.mixkit.co/active_storage/sfx/1206/1206-preview.mp3" loop></audio>
+<audio id="apotheosis-audio" src="https://assets.mixkit.co/active_storage/sfx/1101/1101-preview.mp3"></audio>
+<!-- Sonido Local del Búho -->
+<audio id="owl-real-sound" src="assets/buho.mp3" preload="auto"></audio>
+ 
+
+<!-- ================================================== -->
+<!-- SECCIÓN DE SCRIPTS (ORDEN CORRECTO Y VERIFICADO) -->
+<!-- ================================================== -->
+
+<!-- 1. DATOS ESTÁTICOS -->
+<script src="reflections.js"></script>
+
+<!-- 2. NÚCLEO DE LA APLICACIÓN (Debe cargar primero) -->
+<script src="app.js"></script>
+
+<!-- 3. MÓDULOS (Se "enganchan" al núcleo StoicQuest) -->
+<script src="missions.js"></script> <!-- ¡Ahora sí cargará perfecto! -->
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/armory.js"></script>
+<script src="js/agora.js"></script>
+<script src="js/codex.js"></script>
+<script src="js/storage.js"></script>
+<script>
+    if('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('firebase-messaging-sw.js');
+        });
+    }
+</script>
+
+
+<!-- MODAL DE DIARIO DE MISIÓN -->
+<div id="journal-modal" class="apotheosis-screen" style="z-index: 11000; background: rgba(0,0,0,0.95);">
+    <div class="glass-panel" style="max-width: 500px; text-align: center;">
+        <h3 class="marble-title" style="color:var(--gold);">REFLEXIÓN DE LA MISIÓN</h3>
+        <p id="journal-mission-title" style="color:#aaa; font-style:italic;">...</p>
+        
+        <textarea id="journal-entry" class="glass-input" rows="5" placeholder="¿Qué aprendiste de esta prueba? ¿Qué dificultad enfrentaste? ¿Cómo te transformó?"></textarea>
+        
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:20px;">
+            <button onclick="closeJournal()" class="cta-btn small outline">CANCELAR</button>
+            <button onclick="saveMissionLog()" class="cta-btn small">GRABAR EN PIEDRA</button>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENEDOR PARA LA CELEBRACIÓN DE FASE -->
+<div id="apotheosis-overlay" class="apotheosis-screen">
+    <div class="god-ray"></div>
+    <div id="apotheosis-content">
+        <!-- El JS llenará esto con el contenido de la fase completada -->
+    </div>
+    <button onclick="document.getElementById('apotheosis-overlay').classList.remove('active')" class="cta-btn" style="position:relative; z-index:100; max-width:200px; margin-top:20px;">CONTINUAR EL CAMINO</button>
+</div>
+</body>
+</html>
